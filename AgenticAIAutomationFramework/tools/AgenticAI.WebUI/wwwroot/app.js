@@ -12,15 +12,15 @@ let executionResults = [];
 
 // Initialize App
 document.addEventListener('DOMContentLoaded', async () => {
-    console.log('?? Initializing Agentic AI Test Management Platform...');
-    
+    // Initializing...
+
     // Initialize SignalR connection
     await initializeSignalR();
-    
+
     // Load initial data
     await loadDashboard();
-    
-    console.log('? Platform initialized successfully!');
+
+    // Platform initialized
 });
 
 // SignalR Initialization
@@ -45,7 +45,7 @@ async function initializeSignalR() {
 
     try {
         await connection.start();
-        console.log("? SignalR Connected");
+        // SignalR Connected
     } catch (err) {
         console.error("? SignalR Connection Error:", err);
         showWarning('Real-time updates unavailable. Some features may not work.');
@@ -58,15 +58,15 @@ function showView(viewName) {
     document.querySelectorAll('.view-content').forEach(view => {
         view.classList.add('hidden');
     });
-    
+
     // Show selected view
     document.getElementById(`${viewName}-view`).classList.remove('hidden');
-    
+
     // Update active nav item (only if event is available)
     document.querySelectorAll('.nav-item').forEach(item => {
         item.classList.remove('active');
     });
-    
+
     if (typeof event !== 'undefined' && event && event.target) {
         const navItem = event.target.closest('.nav-item');
         if (navItem) {
@@ -82,11 +82,11 @@ function showView(viewName) {
             }
         });
     }
-    
+
     currentView = viewName;
-    
+
     // Load view-specific content
-    switch(viewName) {
+    switch (viewName) {
         case 'dashboard':
             loadDashboard();
             break;
@@ -118,11 +118,11 @@ function showView(viewName) {
 async function loadDashboard() {
     try {
         showLoading('Loading dashboard data...');
-        
+
         // Load scenarios
         const response = await fetch(`${API_BASE_URL}/scenarios`);
         const data = await response.json();
-        
+
         // Load execution history
         let historyData = { history: [] };
         try {
@@ -133,38 +133,38 @@ async function loadDashboard() {
         } catch (historyError) {
             console.warn('Could not load execution history:', historyError);
         }
-        
+
         hideLoading();
-        
+
         if (data.success) {
             scenarios = data.scenarios;
-            
+
             // Update stats
             document.getElementById('total-scenarios').textContent = data.count;
-            
+
             // Get modules
             const modules = [...new Set(scenarios.map(s => s.module))];
             document.getElementById('total-modules').textContent = modules.length;
-            
+
             // Calculate execution statistics from history
             const history = historyData.history || [];
             const totalExecutions = history.length;
             const passedTests = history.filter(h => h.status === 'Passed').length;
             const failedTests = history.filter(h => h.status === 'Failed').length;
             const skippedTests = history.filter(h => h.status === 'Skipped').length;
-            
+
             // Update execution stats if elements exist
             const totalExecElement = document.getElementById('total-executions');
             const passedElement = document.getElementById('total-passed');
             const failedElement = document.getElementById('total-failed');
-            
+
             if (totalExecElement) totalExecElement.textContent = totalExecutions;
             if (passedElement) passedElement.textContent = passedTests;
             if (failedElement) failedElement.textContent = failedTests;
-            
+
             // Display recent scenarios
             displayRecentScenarios(scenarios.slice(0, 5));
-            
+
             // Display execution history
             displayExecutionHistory(history.slice(0, 10));
         }
@@ -177,7 +177,7 @@ async function loadDashboard() {
 
 function displayRecentScenarios(recentScenarios) {
     const container = document.getElementById('recent-scenarios');
-    
+
     if (recentScenarios.length === 0) {
         container.innerHTML = `
             <div class="empty-state">
@@ -191,7 +191,7 @@ function displayRecentScenarios(recentScenarios) {
         `;
         return;
     }
-    
+
     const html = `
         <table>
             <thead>
@@ -209,9 +209,9 @@ function displayRecentScenarios(recentScenarios) {
                         <td><strong>${scenario.name}</strong></td>
                         <td><span class="badge badge-primary">${scenario.module}</span></td>
                         <td>
-                            ${scenario.tags.slice(0, 3).map(tag => 
-                                `<span class="badge badge-info">${tag}</span>`
-                            ).join(' ')}
+                            ${scenario.tags.slice(0, 3).map(tag =>
+        `<span class="badge badge-info">${tag}</span>`
+    ).join(' ')}
                         </td>
                         <td>${scenario.actionCount} steps</td>
                         <td>
@@ -227,14 +227,14 @@ function displayRecentScenarios(recentScenarios) {
             </tbody>
         </table>
     `;
-    
+
     container.innerHTML = html;
 }
 
 function displayExecutionHistory(historyList) {
     const container = document.getElementById('execution-history');
     if (!container) return; // Element might not exist on dashboard
-    
+
     if (historyList.length === 0) {
         container.innerHTML = `
             <div class="empty-state">
@@ -248,7 +248,7 @@ function displayExecutionHistory(historyList) {
         `;
         return;
     }
-    
+
     const html = `
         <table>
             <thead>
@@ -261,11 +261,11 @@ function displayExecutionHistory(historyList) {
             </thead>
             <tbody>
                 ${historyList.map(item => {
-                    const statusIcon = item.status === 'Passed' ? '?' : item.status === 'Failed' ? '?' : '??';
-                    const statusClass = item.status === 'Passed' ? 'success' : item.status === 'Failed' ? 'danger' : 'warning';
-                    const executedDate = item.executedAt ? new Date(item.executedAt).toLocaleString() : 'Unknown';
-                    
-                    return `
+        const statusIcon = item.status === 'Passed' ? '?' : item.status === 'Failed' ? '?' : '??';
+        const statusClass = item.status === 'Passed' ? 'success' : item.status === 'Failed' ? 'danger' : 'warning';
+        const executedDate = item.executedAt ? new Date(item.executedAt).toLocaleString() : 'Unknown';
+
+        return `
                     <tr>
                         <td><strong>${escapeHtml(item.testName || 'Unknown Test')}</strong></td>
                         <td>
@@ -277,11 +277,11 @@ function displayExecutionHistory(historyList) {
                         <td>${executedDate}</td>
                     </tr>
                     `;
-                }).join('')}
+    }).join('')}
             </tbody>
         </table>
     `;
-    
+
     container.innerHTML = html;
 }
 
@@ -289,7 +289,7 @@ function displayExecutionHistory(historyList) {
 // Scenarios View
 async function loadScenariosView() {
     const view = document.getElementById('scenarios-view');
-    
+
     view.innerHTML = `
         <div class="header">
             <h2><i class="fas fa-list-check"></i> Test Scenarios</h2>
@@ -334,25 +334,25 @@ async function loadScenariosView() {
             </div>
         </div>
     `;
-    
+
     try {
         // Load scenarios
         const response = await fetch(`${API_BASE_URL}/scenarios`);
         const data = await response.json();
-        
+
         if (data.success) {
             scenarios = data.scenarios;
-            
+
             // Populate filters
             const modules = [...new Set(scenarios.map(s => s.module))];
             const tags = [...new Set(scenarios.flatMap(s => s.tags))];
-            
-            document.getElementById('filter-module').innerHTML += 
+
+            document.getElementById('filter-module').innerHTML +=
                 modules.map(m => `<option value="${m}">${m}</option>`).join('');
-            
-            document.getElementById('filter-tag').innerHTML += 
+
+            document.getElementById('filter-tag').innerHTML +=
                 tags.map(t => `<option value="${t}">${t}</option>`).join('');
-            
+
             // Display scenarios
             displayAllScenarios(scenarios);
         }
@@ -364,7 +364,7 @@ async function loadScenariosView() {
 
 function displayAllScenarios(scenariosList) {
     const container = document.getElementById('scenarios-list');
-    
+
     if (scenariosList.length === 0) {
         container.innerHTML = `
             <div class="empty-state">
@@ -375,7 +375,7 @@ function displayAllScenarios(scenariosList) {
         `;
         return;
     }
-    
+
     // Create table
     const table = document.createElement('table');
     table.innerHTML = `
@@ -392,48 +392,48 @@ function displayAllScenarios(scenariosList) {
         </thead>
         <tbody></tbody>
     `;
-    
+
     const tbody = table.querySelector('tbody');
-    
+
     // Add each scenario row
     scenariosList.forEach(scenario => {
         const row = document.createElement('tr');
-        
+
         // Name
         const nameCell = document.createElement('td');
         nameCell.innerHTML = `<strong>${escapeHtml(scenario.name)}</strong>`;
         row.appendChild(nameCell);
-        
+
         // Module
         const moduleCell = document.createElement('td');
         moduleCell.innerHTML = `<span class="badge badge-primary">${escapeHtml(scenario.module)}</span>`;
         row.appendChild(moduleCell);
-        
+
         // Description
         const descCell = document.createElement('td');
         descCell.textContent = scenario.description || 'No description';
         row.appendChild(descCell);
-        
+
         // Tags
         const tagsCell = document.createElement('td');
-        tagsCell.innerHTML = (scenario.tags || []).map(tag => 
+        tagsCell.innerHTML = (scenario.tags || []).map(tag =>
             `<span class="badge badge-info">${escapeHtml(tag)}</span>`
         ).join(' ');
         row.appendChild(tagsCell);
-        
+
         // Action count
         const stepsCell = document.createElement('td');
         stepsCell.textContent = `${scenario.actionCount || scenario.actions?.length || 0} steps`;
         row.appendChild(stepsCell);
-        
+
         // Created date
         const dateCell = document.createElement('td');
         dateCell.textContent = scenario.createdAt ? new Date(scenario.createdAt).toLocaleDateString() : 'Unknown';
         row.appendChild(dateCell);
-        
+
         // Action buttons
         const actionsCell = document.createElement('td');
-        
+
         // Execute button
         const executeBtn = document.createElement('button');
         executeBtn.className = 'btn btn-success btn-icon';
@@ -441,7 +441,7 @@ function displayAllScenarios(scenariosList) {
         executeBtn.innerHTML = '<i class="fas fa-play"></i>';
         executeBtn.onclick = () => executeScenario(scenario.module, scenario.name);
         actionsCell.appendChild(executeBtn);
-        
+
         // View button
         const viewBtn = document.createElement('button');
         viewBtn.className = 'btn btn-secondary btn-icon';
@@ -449,7 +449,7 @@ function displayAllScenarios(scenariosList) {
         viewBtn.innerHTML = '<i class="fas fa-eye"></i>';
         viewBtn.onclick = () => viewScenario(scenario.module, scenario.name);
         actionsCell.appendChild(viewBtn);
-        
+
         // Delete button
         const deleteBtn = document.createElement('button');
         deleteBtn.className = 'btn btn-danger btn-icon';
@@ -457,11 +457,11 @@ function displayAllScenarios(scenariosList) {
         deleteBtn.innerHTML = '<i class="fas fa-trash"></i>';
         deleteBtn.onclick = () => deleteScenario(scenario.module, scenario.name);
         actionsCell.appendChild(deleteBtn);
-        
+
         row.appendChild(actionsCell);
         tbody.appendChild(row);
     });
-    
+
     container.innerHTML = '';
     container.appendChild(table);
 }
@@ -477,31 +477,31 @@ function filterScenarios() {
     const moduleFilter = document.getElementById('filter-module').value;
     const tagFilter = document.getElementById('filter-tag').value;
     const searchText = document.getElementById('search-scenarios').value.toLowerCase();
-    
+
     let filtered = scenarios;
-    
+
     if (moduleFilter) {
         filtered = filtered.filter(s => s.module === moduleFilter);
     }
-    
+
     if (tagFilter) {
         filtered = filtered.filter(s => s.tags.includes(tagFilter));
     }
-    
+
     if (searchText) {
-        filtered = filtered.filter(s => 
-            s.name.toLowerCase().includes(searchText) || 
+        filtered = filtered.filter(s =>
+            s.name.toLowerCase().includes(searchText) ||
             (s.description && s.description.toLowerCase().includes(searchText))
         );
     }
-    
+
     displayAllScenarios(filtered);
 }
 
 // Create Test View
 function loadCreateView() {
     const view = document.getElementById('create-view');
-    
+
     view.innerHTML = `
         <div class="header">
             <h2><i class="fas fa-edit"></i> Create Test Scenario</h2>
@@ -597,7 +597,7 @@ function loadCreateView() {
             </form>
         </div>
     `;
-    
+
     window.currentActions = [];
     window.currentAssertions = [];
 }
@@ -609,7 +609,7 @@ let isRecording = false;
 // Record Test View (NEW)
 async function loadRecordView() {
     const view = document.getElementById('record-view');
-    
+
     // Check recording status
     try {
         const statusResponse = await fetch(`${API_BASE_URL}/recorder/status`);
@@ -619,7 +619,7 @@ async function loadRecordView() {
         console.error('Error checking recording status:', error);
         isRecording = false;
     }
-    
+
     view.innerHTML = `
         <div class="header">
             <h2><i class="fas fa-video"></i> Interactive Test Recorder</h2>
@@ -792,7 +792,7 @@ async function loadRecordView() {
 
 async function startAssistedRecording(event) {
     event.preventDefault();
-    
+
     const request = {
         scenarioName: document.getElementById('record-name').value,
         module: document.getElementById('record-module').value,
@@ -800,14 +800,14 @@ async function startAssistedRecording(event) {
         startUrl: document.getElementById('record-url').value,
         tags: document.getElementById('record-tags').value.split(',').map(t => t.trim()).filter(t => t)
     };
-    
+
     try {
         // Show loading state
         const startBtn = document.getElementById('start-recording-btn');
         const originalText = startBtn.innerHTML;
         startBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Starting...';
         startBtn.disabled = true;
-        
+
         const response = await fetch(`${API_BASE_URL}/recorder/start`, {
             method: 'POST',
             headers: {
@@ -815,23 +815,23 @@ async function startAssistedRecording(event) {
             },
             body: JSON.stringify(request)
         });
-        
+
         const data = await response.json();
-        
+
         if (data.success) {
             isRecording = true;
             document.getElementById('start-recording-btn').innerHTML = originalText;
             document.getElementById('start-recording-btn').disabled = true;
             document.getElementById('stop-recording-btn').disabled = false;
             document.getElementById('recording-status').classList.remove('hidden');
-            
+
             // Try to add console log if available
             try {
                 addConsoleLog('Recording started! Browser opened. Perform your test actions.', 'success');
             } catch (e) {
-                console.log('Console not available:', e);
+                console.warn('Console not available:', e);
             }
-            
+
             showSuccess('Recording started! Interact with the browser that just opened.');
         } else {
             // Reset button
@@ -841,14 +841,14 @@ async function startAssistedRecording(event) {
         }
     } catch (error) {
         console.error('Start recording error:', error);
-        
+
         // Reset button state
         const startBtn = document.getElementById('start-recording-btn');
         if (startBtn) {
             startBtn.innerHTML = '<i class="fas fa-circle-dot"></i> Start Recording';
             startBtn.disabled = false;
         }
-        
+
         showError('Failed to start recording: ' + error.message);
     }
 }
@@ -860,46 +860,46 @@ async function stopRecording() {
         const originalText = stopBtn.innerHTML;
         stopBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Stopping...';
         stopBtn.disabled = true;
-        
+
         const response = await fetch(`${API_BASE_URL}/recorder/stop`, {
             method: 'POST'
         });
-        
+
         const data = await response.json();
-        
+
         // Reset button
         stopBtn.innerHTML = originalText;
-        
+
         if (data.success) {
             isRecording = false;
             document.getElementById('start-recording-btn').disabled = false;
             document.getElementById('stop-recording-btn').disabled = true;
             document.getElementById('recording-status').classList.add('hidden');
-            
+
             // Handle different response formats
-            const actionCount = data.scenario?.actionCount || 
-                               data.scenario?.actions?.length || 
-                               data.actionCount || 
-                               0;
-            const scenarioName = data.scenario?.name || 
-                                data.scenarioName || 
-                                'Test Scenario';
-            
+            const actionCount = data.scenario?.actionCount ||
+                data.scenario?.actions?.length ||
+                data.actionCount ||
+                0;
+            const scenarioName = data.scenario?.name ||
+                data.scenarioName ||
+                'Test Scenario';
+
             showSuccess(`Recording saved! ${actionCount} action(s) captured.`);
-            
+
             // Try to add console log if console exists
             try {
                 addConsoleLog(`Recording completed: ${scenarioName}`, 'success');
             } catch (e) {
-                console.log('Console log not available:', e);
+                console.warn('Console log not available:', e);
             }
-            
+
             // Clear form
             const form = document.getElementById('assisted-record-form');
             if (form) {
                 form.reset();
             }
-            
+
             // Ask if user wants to view the scenario
             if (confirm('Recording saved! Would you like to view the scenario?')) {
                 showView('scenarios');
@@ -910,14 +910,14 @@ async function stopRecording() {
         }
     } catch (error) {
         console.error('Stop recording error:', error);
-        
+
         // Reset button state
         const stopBtn = document.getElementById('stop-recording-btn');
         if (stopBtn) {
             stopBtn.innerHTML = '<i class="fas fa-stop-circle"></i> Stop Recording';
             stopBtn.disabled = false;
         }
-        
+
         // Show user-friendly error
         showError('Failed to stop recording. Please check if the browser window is still open.');
     }
@@ -926,7 +926,7 @@ async function stopRecording() {
 // Execute Tests View
 async function loadExecuteView() {
     const view = document.getElementById('execute-view');
-    
+
     view.innerHTML = `
         <div class="header">
             <h2><i class="fas fa-play-circle"></i> Execute Tests</h2>
@@ -992,6 +992,84 @@ async function loadExecuteView() {
             </div>
         </div>
 
+        <div class="card" style="border: 2px solid var(--primary-color); background: linear-gradient(135deg, rgba(102,126,234,0.03), rgba(118,75,162,0.03));">
+            <div class="card-header">
+                <div class="card-title" style="display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-database" style="color: var(--primary-color);"></i>
+                    <span>Data-Driven Execution</span>
+                    <span class="badge badge-primary" style="font-size: 0.7em;">NEW</span>
+                </div>
+            </div>
+
+            <div style="background: rgba(16, 185, 129, 0.05); padding: 12px 15px; border-radius: 8px; margin-bottom: 20px;">
+                <strong style="color: var(--success-color);">💡 How it works:</strong>
+                <span style="color: #6b7280;"> Use <code>{{column_name}}</code> placeholders in your scenario action values. Each row of data runs the scenario once with substituted values.</span>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Module</label>
+                    <select class="form-control" id="dd-module">
+                        <option value="">Select Module</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Scenario</label>
+                    <select class="form-control" id="dd-scenario">
+                        <option value="">Select Scenario</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap;">
+                <label class="btn btn-secondary" style="cursor: pointer; margin: 0;">
+                    <i class="fas fa-file-csv"></i> Upload CSV
+                    <input type="file" id="dd-csv-upload" accept=".csv" style="display: none;" onchange="handleCsvUpload(event)">
+                </label>
+                <button class="btn btn-secondary" onclick="toggleJsonEditor()">
+                    <i class="fas fa-code"></i> Enter JSON Data
+                </button>
+                <button class="btn btn-secondary" onclick="loadCsvTemplate()">
+                    <i class="fas fa-download"></i> Get Template
+                </button>
+                <button class="btn btn-secondary" onclick="loadSampleData()">
+                    <i class="fas fa-flask"></i> Load Sample
+                </button>
+            </div>
+
+            <div id="dd-json-editor" class="hidden" style="margin-bottom: 15px;">
+                <label>JSON Data (array of objects)</label>
+                <textarea class="form-control" id="dd-json-input" rows="6" placeholder='[{ "username": "user1", "password": "pass1" }, { "username": "user2", "password": "pass2" }]' style="font-family: monospace; font-size: 0.9em;"></textarea>
+                <button class="btn btn-primary btn-icon mt-20" onclick="parseJsonInput()" style="margin-top: 10px;">
+                    <i class="fas fa-check"></i> Parse JSON
+                </button>
+            </div>
+
+            <div id="dd-data-preview" class="hidden" style="margin-bottom: 15px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <strong><i class="fas fa-table"></i> Data Preview</strong>
+                    <span class="badge badge-info" id="dd-row-count">0 rows</span>
+                </div>
+                <div style="max-height: 250px; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 8px;">
+                    <table id="dd-data-table" style="margin: 0;"></table>
+                </div>
+            </div>
+
+            <button class="btn btn-success" id="dd-run-btn" onclick="executeDataDriven()" disabled>
+                <i class="fas fa-play"></i> Run Data-Driven Tests
+            </button>
+
+            <div id="dd-results" class="hidden" style="margin-top: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <strong><i class="fas fa-chart-bar"></i> Results Summary</strong>
+                </div>
+                <div id="dd-results-summary"></div>
+                <div style="max-height: 300px; overflow-y: auto; margin-top: 10px; border: 1px solid #e5e7eb; border-radius: 8px;">
+                    <table id="dd-results-table" style="margin: 0;"></table>
+                </div>
+            </div>
+        </div>
+
         <div class="card">
             <div class="card-header">
                 <div class="card-title">Console Output</div>
@@ -1004,54 +1082,77 @@ async function loadExecuteView() {
             </div>
         </div>
     `;
-    
+
     // Load modules and tags
     try {
         const modulesResponse = await fetch(`${API_BASE_URL}/scenarios/modules`);
         const modulesData = await modulesResponse.json();
-        
+
         if (modulesData.success) {
-            const moduleOptions = modulesData.modules.map(m => 
+            const moduleOptions = modulesData.modules.map(m =>
                 `<option value="${m}">${m}</option>`
             ).join('');
-            
+
             document.getElementById('exec-module').innerHTML += moduleOptions;
             document.getElementById('exec-module-all').innerHTML += moduleOptions;
+            document.getElementById('dd-module').innerHTML += moduleOptions;
         }
-        
+
         const tagsResponse = await fetch(`${API_BASE_URL}/scenarios/tags`);
         const tagsData = await tagsResponse.json();
-        
+
         if (tagsData.success) {
-            const tagOptions = tagsData.tags.map(t => 
+            const tagOptions = tagsData.tags.map(t =>
                 `<option value="${t}">${t}</option>`
             ).join('');
-            
+
             document.getElementById('exec-tag').innerHTML += tagOptions;
         }
     } catch (error) {
         console.error('Error loading execution options:', error);
     }
-    
+
     // Load scenarios when module changes
     document.getElementById('exec-module').addEventListener('change', async (e) => {
         const module = e.target.value;
         if (!module) return;
-        
+
         try {
             const response = await fetch(`${API_BASE_URL}/scenarios/module/${module}`);
             const data = await response.json();
-            
+
             if (data.success) {
-                const scenarioOptions = data.scenarios.map(s => 
+                const scenarioOptions = data.scenarios.map(s =>
                     `<option value="${s.name}">${s.name}</option>`
                 ).join('');
-                
-                document.getElementById('exec-scenario').innerHTML = 
+
+                document.getElementById('exec-scenario').innerHTML =
                     '<option value="">Select Scenario</option>' + scenarioOptions;
             }
         } catch (error) {
             console.error('Error loading scenarios:', error);
+        }
+    });
+
+    // Load scenarios when data-driven module changes
+    document.getElementById('dd-module').addEventListener('change', async (e) => {
+        const module = e.target.value;
+        if (!module) return;
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/scenarios/module/${module}`);
+            const data = await response.json();
+
+            if (data.success) {
+                const scenarioOptions = data.scenarios.map(s =>
+                    `<option value="${s.name}">${s.name}</option>`
+                ).join('');
+
+                document.getElementById('dd-scenario').innerHTML =
+                    '<option value="">Select Scenario</option>' + scenarioOptions;
+            }
+        } catch (error) {
+            console.error('Error loading DD scenarios:', error);
         }
     });
 }
@@ -1059,12 +1160,12 @@ async function loadExecuteView() {
 async function executeSingleScenario() {
     const module = document.getElementById('exec-module').value;
     const scenario = document.getElementById('exec-scenario').value;
-    
+
     if (!module || !scenario) {
         showError('Please select both module and scenario');
         return;
     }
-    
+
     await executeScenario(module, scenario);
 }
 
@@ -1072,44 +1173,44 @@ async function executeScenario(module, name) {
     try {
         // Check if we're on the execute view
         const isOnExecuteView = currentView === 'execute';
-        
+
         if (!isOnExecuteView) {
             // Show notification and navigate to execute view
             showInfo(`Executing test: ${name}. Navigating to Execute Tests view...`);
-            
+
             // Small delay to show the notification
             await new Promise(resolve => setTimeout(resolve, 500));
-            
+
             // Navigate to execute view
             showView('execute');
-            
+
             // Wait for view to load
             await new Promise(resolve => setTimeout(resolve, 1000));
         }
-        
+
         // Now execute the scenario
         if (typeof updateExecutionStatus === 'function') {
             updateExecutionStatus('running', `Executing ${name}...`);
         }
-        
+
         if (typeof addConsoleLog === 'function') {
             addConsoleLog(`Starting execution of ${name}`, 'info');
         }
-        
+
         showInfo(`Executing test scenario: ${name}...`);
-        
+
         const response = await fetch(`${API_BASE_URL}/scenarios/execute/${module}/${name}`, {
             method: 'POST'
         });
-        
+
         const data = await response.json();
-        
+
         if (data.success) {
             // Check actual test result status
             const testPassed = data.result.status === 'Passed';
             const statusType = testPassed ? 'success' : 'failed';
             const statusMessage = testPassed ? 'success' : 'error';
-            
+
             if (typeof updateExecutionStatus === 'function') {
                 updateExecutionStatus(statusType, testPassed ? 'Execution completed successfully' : 'Test execution completed with failures');
             }
@@ -1117,7 +1218,7 @@ async function executeScenario(module, name) {
                 addConsoleLog(`? Test completed: ${data.result.status}`, statusMessage);
                 displayTestResult(data.result);
             }
-            
+
             // Show appropriate notification based on actual test result
             if (testPassed) {
                 showSuccess(`? Test passed: ${data.result.status}`);
@@ -1147,22 +1248,22 @@ async function executeScenario(module, name) {
 
 async function executeModule() {
     const module = document.getElementById('exec-module-all').value;
-    
+
     if (!module) {
         showError('Please select a module');
         return;
     }
-    
+
     try {
         updateExecutionStatus('running', `Executing module: ${module}...`);
         addConsoleLog(`Starting module execution: ${module}`, 'info');
-        
+
         const response = await fetch(`${API_BASE_URL}/scenarios/execute/module/${module}`, {
             method: 'POST'
         });
-        
+
         const data = await response.json();
-        
+
         if (data.success) {
             updateExecutionStatus('success', `Module completed: ${data.count} tests executed`);
             addConsoleLog(`? Module completed: ${data.count} tests`, 'success');
@@ -1178,22 +1279,22 @@ async function executeModule() {
 
 async function executeTag() {
     const tag = document.getElementById('exec-tag').value;
-    
+
     if (!tag) {
         showError('Please select a tag');
         return;
     }
-    
+
     try {
         updateExecutionStatus('running', `Executing tests with tag: ${tag}...`);
         addConsoleLog(`Starting tagged execution: ${tag}`, 'info');
-        
+
         const response = await fetch(`${API_BASE_URL}/scenarios/execute/tag/${tag}`, {
             method: 'POST'
         });
-        
+
         const data = await response.json();
-        
+
         if (data.success) {
             updateExecutionStatus('success', `Tagged tests completed: ${data.count} tests executed`);
             addConsoleLog(`? Tagged tests completed: ${data.count} tests`, 'success');
@@ -1220,11 +1321,11 @@ function updateExecutionStatus(status, message) {
     const textEl = document.getElementById('execution-status-text');
     const messageEl = document.getElementById('execution-message');
     const spinner = document.getElementById('execution-spinner');
-    
+
     statusEl.className = 'execution-status active ' + status;
     textEl.textContent = status.charAt(0).toUpperCase() + status.slice(1);
     messageEl.textContent = message;
-    
+
     if (status === 'running') {
         spinner.classList.remove('hidden');
     } else {
@@ -1240,12 +1341,12 @@ function updateProgressBar(current, total) {
 function addConsoleLog(message, type = 'info') {
     const console = document.getElementById('console-output');
     if (!console) return;
-    
+
     const timestamp = new Date().toLocaleTimeString();
     const line = document.createElement('div');
     line.className = `console-line ${type}`;
     line.textContent = `[${timestamp}] ${message}`;
-    
+
     console.appendChild(line);
     console.scrollTop = console.scrollHeight;
 }
@@ -1266,16 +1367,16 @@ function displayTestResult(result) {
 // Configuration View
 async function loadConfigurationView() {
     const view = document.getElementById('configuration-view');
-    
+
     view.innerHTML = '<div class="spinner"></div>';
-    
+
     try {
         const response = await fetch(`${API_BASE_URL}/configuration`);
         const data = await response.json();
-        
+
         if (data.success) {
             configuration = data.configuration;
-            
+
             view.innerHTML = `
         <div class="header">
             <h2><i class="fas fa-cog"></i> Configuration</h2>
@@ -1434,7 +1535,7 @@ async function saveConfiguration() {
 // Results View
 function loadResultsView() {
     const view = document.getElementById('results-view');
-    
+
     view.innerHTML = `
         <div class="header">
             <h2><i class="fas fa-chart-bar"></i> Test Results</h2>
@@ -1453,7 +1554,7 @@ function loadResultsView() {
 // Documentation View
 function loadDocumentationView() {
     const view = document.getElementById('documentation-view');
-    
+
     view.innerHTML = `
         <div class="header">
             <h2><i class="fas fa-book"></i> Documentation</h2>
@@ -1501,10 +1602,10 @@ async function viewScenario(module, name) {
     try {
         const response = await fetch(`${API_BASE_URL}/scenarios/${module}/${name}`);
         const data = await response.json();
-        
+
         if (data.success) {
             const scenario = data.scenario;
-            
+
             showModal('Scenario Details', `
                 <div>
                     <div style="margin-bottom: 20px;">
@@ -1560,14 +1661,14 @@ async function deleteScenario(module, name) {
     if (!confirm(`Are you sure you want to delete "${name}"?`)) {
         return;
     }
-    
+
     try {
         const response = await fetch(`${API_BASE_URL}/scenarios/${module}/${name}`, {
             method: 'DELETE'
         });
-        
+
         const data = await response.json();
-        
+
         if (data.success) {
             showSuccess('Scenario deleted successfully');
             loadScenariosView();
@@ -1618,16 +1719,16 @@ function showNotification(message, type = 'info') {
     const notification = document.createElement('div');
     notification.id = 'toast-notification';
     notification.className = `toast-notification toast-${type}`;
-    
+
     const icons = {
         success: 'fa-check-circle',
         error: 'fa-exclamation-circle',
         warning: 'fa-exclamation-triangle',
         info: 'fa-info-circle'
     };
-    
+
     const icon = icons[type] || icons.info;
-    
+
     notification.innerHTML = `
         <div style="display: flex; align-items: center; gap: 15px;">
             <i class="fas ${icon}" style="font-size: 1.5em;"></i>
@@ -1643,9 +1744,9 @@ function showNotification(message, type = 'info') {
             </button>
         </div>
     `;
-    
+
     document.body.appendChild(notification);
-    
+
     // Auto-remove after 5 seconds
     setTimeout(() => {
         if (notification && notification.parentElement) {
@@ -1675,9 +1776,9 @@ function showConfirm(message, onConfirm, onCancel) {
 // Enhanced error handler with details
 function handleError(error, context = '') {
     console.error(`Error in ${context}:`, error);
-    
+
     let errorMessage = error.message || 'An unknown error occurred';
-    
+
     // Provide helpful error messages
     if (error.message && error.message.includes('fetch')) {
         errorMessage = 'Cannot connect to server. Make sure the Web UI is running.';
@@ -1686,7 +1787,7 @@ function handleError(error, context = '') {
     } else if (error.message && error.message.includes('Playwright')) {
         errorMessage = 'Playwright error. Make sure Playwright browsers are installed. Run: .\\InstallPlaywrightBrowsers.ps1';
     }
-    
+
     showError(context ? `${context}: ${errorMessage}` : errorMessage);
 }
 
@@ -1701,7 +1802,7 @@ function showLoading(message) {
             <div class="loading-message">${message || 'Loading...'}</div>
         </div>
     `;
-    
+
     document.body.appendChild(overlay);
 }
 
@@ -1710,4 +1811,294 @@ function hideLoading() {
     if (overlay) {
         overlay.remove();
     }
+}
+
+// ============================================================
+// DATA-DRIVEN EXECUTION FUNCTIONS
+// ============================================================
+
+let ddDataRows = [];
+
+// Handle CSV file upload
+async function handleCsvUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+        showInfo('Uploading and parsing CSV file...');
+
+        const response = await fetch(`${API_BASE_URL}/datadriven/upload-csv`, {
+            method: 'POST',
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            ddDataRows = data.data;
+            renderDataPreview(data.headers, ddDataRows);
+            showSuccess(`CSV loaded: ${data.rowCount} data row(s) found.`);
+        } else {
+            showError(data.error || 'Failed to parse CSV');
+        }
+    } catch (error) {
+        console.error('CSV upload error:', error);
+        showError('Failed to upload CSV: ' + error.message);
+    }
+
+    // Reset file input so the same file can be re-uploaded
+    event.target.value = '';
+}
+
+// Toggle JSON editor visibility
+function toggleJsonEditor() {
+    const editor = document.getElementById('dd-json-editor');
+    editor.classList.toggle('hidden');
+}
+
+// Parse JSON input from textarea
+function parseJsonInput() {
+    const jsonText = document.getElementById('dd-json-input').value.trim();
+    if (!jsonText) {
+        showError('Please enter JSON data');
+        return;
+    }
+
+    try {
+        const parsed = JSON.parse(jsonText);
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+            showError('JSON must be a non-empty array of objects');
+            return;
+        }
+
+        ddDataRows = parsed;
+        const headers = Object.keys(parsed[0]);
+        renderDataPreview(headers, ddDataRows);
+        showSuccess(`JSON parsed: ${parsed.length} data row(s) found.`);
+
+        // Hide JSON editor
+        document.getElementById('dd-json-editor').classList.add('hidden');
+    } catch (error) {
+        showError('Invalid JSON format: ' + error.message);
+    }
+}
+
+// Render data preview table
+function renderDataPreview(headers, rows) {
+    const previewDiv = document.getElementById('dd-data-preview');
+    const table = document.getElementById('dd-data-table');
+    const rowCount = document.getElementById('dd-row-count');
+
+    rowCount.textContent = `${rows.length} row(s)`;
+
+    table.innerHTML = `
+        <thead>
+            <tr>
+                <th>#</th>
+                ${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}
+            </tr>
+        </thead>
+        <tbody>
+            ${rows.map((row, idx) => `
+                <tr>
+                    <td><strong>${idx + 1}</strong></td>
+                    ${headers.map(h => `<td>${escapeHtml(row[h] || '')}</td>`).join('')}
+                </tr>
+            `).join('')}
+        </tbody>
+    `;
+
+    previewDiv.classList.remove('hidden');
+    document.getElementById('dd-run-btn').disabled = false;
+}
+
+// Load sample test data
+function loadSampleData() {
+    const sampleData = [
+        { username: 'standard_user', password: 'secret_sauce', expected_title: 'Products' },
+        { username: 'locked_out_user', password: 'secret_sauce', expected_title: 'Epic sadface' },
+        { username: 'problem_user', password: 'secret_sauce', expected_title: 'Products' }
+    ];
+
+    ddDataRows = sampleData;
+    const headers = Object.keys(sampleData[0]);
+    renderDataPreview(headers, ddDataRows);
+
+    // Also populate the JSON editor
+    document.getElementById('dd-json-input').value = JSON.stringify(sampleData, null, 2);
+
+    showSuccess('Sample data loaded: 3 row(s)');
+}
+
+// Load CSV template for the selected scenario
+async function loadCsvTemplate() {
+    const module = document.getElementById('dd-module').value;
+    const scenario = document.getElementById('dd-scenario').value;
+
+    if (!module || !scenario) {
+        showError('Please select a module and scenario first to generate a template');
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/datadriven/template/${module}/${scenario}`);
+        const data = await response.json();
+
+        if (data.success) {
+            if (data.placeholders.length === 0) {
+                showWarning('No {{placeholders}} found in this scenario. Add placeholders like {{username}} in your action values first.');
+                return;
+            }
+
+            // Generate and download the CSV template
+            const csvContent = data.csvHeader + '\n' + data.sampleRow;
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${scenario}_data_template.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            showSuccess(`Template downloaded with columns: ${data.placeholders.join(', ')}`);
+        } else {
+            showError(data.error);
+        }
+    } catch (error) {
+        console.error('Template error:', error);
+        showError('Failed to generate template: ' + error.message);
+    }
+}
+
+// Execute data-driven tests
+async function executeDataDriven() {
+    const module = document.getElementById('dd-module').value;
+    const scenario = document.getElementById('dd-scenario').value;
+
+    if (!module || !scenario) {
+        showError('Please select a module and scenario');
+        return;
+    }
+
+    if (ddDataRows.length === 0) {
+        showError('Please load test data first (CSV or JSON)');
+        return;
+    }
+
+    try {
+        const runBtn = document.getElementById('dd-run-btn');
+        runBtn.disabled = true;
+        runBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Running...';
+
+        updateExecutionStatus('running', `Data-driven execution: ${ddDataRows.length} iteration(s)...`);
+        addConsoleLog(`Starting data-driven execution for ${scenario} with ${ddDataRows.length} data row(s)`, 'info');
+
+        const response = await fetch(`${API_BASE_URL}/datadriven/execute`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                module,
+                scenarioName: scenario,
+                dataRows: ddDataRows
+            })
+        });
+
+        const data = await response.json();
+
+        runBtn.disabled = false;
+        runBtn.innerHTML = '<i class="fas fa-play"></i> Run Data-Driven Tests';
+
+        if (data.success) {
+            const summary = data.summary;
+            updateExecutionStatus(
+                summary.failed > 0 ? 'failed' : 'success',
+                `Data-driven complete: ${summary.passed} passed, ${summary.failed} failed`
+            );
+
+            // Render results
+            renderDataDrivenResults(data);
+
+            addConsoleLog(`Data-driven execution complete. Passed: ${summary.passed}, Failed: ${summary.failed}`,
+                summary.failed > 0 ? 'error' : 'success');
+
+            if (summary.failed > 0) {
+                showWarning(`Data-driven tests completed with ${summary.failed} failure(s)`);
+            } else {
+                showSuccess(`All ${summary.totalIterations} data-driven test(s) passed!`);
+            }
+        } else {
+            updateExecutionStatus('failed', 'Data-driven execution failed');
+            addConsoleLog(`Data-driven execution failed: ${data.error}`, 'error');
+            showError(data.error);
+        }
+    } catch (error) {
+        console.error('Data-driven execution error:', error);
+        updateExecutionStatus('failed', 'Execution error');
+        addConsoleLog(`Error: ${error.message}`, 'error');
+        showError('Data-driven execution failed: ' + error.message);
+
+        const runBtn = document.getElementById('dd-run-btn');
+        runBtn.disabled = false;
+        runBtn.innerHTML = '<i class="fas fa-play"></i> Run Data-Driven Tests';
+    }
+}
+
+// Render data-driven results
+function renderDataDrivenResults(data) {
+    const resultsDiv = document.getElementById('dd-results');
+    const summaryDiv = document.getElementById('dd-results-summary');
+    const resultsTable = document.getElementById('dd-results-table');
+
+    const s = data.summary;
+    summaryDiv.innerHTML = `
+        <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+            <div style="padding: 12px 20px; background: rgba(16,185,129,0.1); border-radius: 8px; text-align: center;">
+                <div style="font-size: 1.8em; font-weight: 700; color: var(--success-color);">${s.passed}</div>
+                <div style="color: #6b7280; font-size: 0.85em;">Passed</div>
+            </div>
+            <div style="padding: 12px 20px; background: rgba(239,68,68,0.1); border-radius: 8px; text-align: center;">
+                <div style="font-size: 1.8em; font-weight: 700; color: var(--danger-color);">${s.failed}</div>
+                <div style="color: #6b7280; font-size: 0.85em;">Failed</div>
+            </div>
+            <div style="padding: 12px 20px; background: rgba(102,126,234,0.1); border-radius: 8px; text-align: center;">
+                <div style="font-size: 1.8em; font-weight: 700; color: var(--primary-color);">${s.totalIterations}</div>
+                <div style="color: #6b7280; font-size: 0.85em;">Total</div>
+            </div>
+        </div>
+    `;
+
+    // Build results table
+    const firstRow = data.results[0];
+    const dataKeys = firstRow && firstRow.data ? Object.keys(firstRow.data) : [];
+
+    resultsTable.innerHTML = `
+        <thead>
+            <tr>
+                <th>#</th>
+                ${dataKeys.map(k => `<th>${escapeHtml(k)}</th>`).join('')}
+                <th>Status</th>
+                <th>Duration</th>
+                <th>Error</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${data.results.map(r => {
+        const statusIcon = r.status === 'Passed' ? '✅' : '❌';
+        const statusClass = r.status === 'Passed' ? 'success' : 'danger';
+        return `
+                <tr>
+                    <td><strong>${r.iteration}</strong></td>
+                    ${dataKeys.map(k => `<td>${escapeHtml(r.data[k] || '')}</td>`).join('')}
+                    <td><span class="badge badge-${statusClass}">${statusIcon} ${r.status}</span></td>
+                    <td>${r.duration || 'N/A'}</td>
+                    <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(r.error || '')}">${escapeHtml(r.error || '-')}</td>
+                </tr>`;
+    }).join('')}
+        </tbody>
+    `;
+
+    resultsDiv.classList.remove('hidden');
 }
